@@ -68,7 +68,7 @@ export const SkillMixin = {
     if (this.shade) { const S = this.shade; S.a += dt; if (!B.shadow) { this.fx.burst(S.x, 1, S.z, 10, 0x2a2434, { sp: 2, up: 2, s: .8, a: -.5, cell: C.smoke, g: -1 }); this.scene.remove(S.rig.group); S.rig.dispose(); this.shade = null; } else { if (S.a > .7) { S.x = lerp(S.x, H.x - Math.sin(H.yaw) * 1.3, 1 - Math.exp(-8 * dt)); S.z = lerp(S.z, H.z - Math.cos(H.yaw) * 1.3, 1 - Math.exp(-8 * dt)); S.yaw = H.yaw; } S.rig.group.position.set(S.x, 0, S.z); S.rig.group.rotation.y = S.yaw; S.rig.update(dt, { mv: 0, stance: STANCE[s.weapon], act: S.a < .3 ? 'cross' : null, t: S.a / .3 }); if (R() < dt * 16) this.fx.p({ x: S.x + R.range(-.4, .4), y: R.range(.2, 1.7), z: S.z + R.range(-.4, .4), vy: .8, life: .7, s: .5, c: 0x2a2036, a: -.5, cell: C.smoke }); } }
     this.updateTwins(dt);
   },
-  bloom(f, d) { if (f.dead || f.hidden) return; f.life -= d; this.run.stats.dealt += d; f.hp = 1.6; f.rig.flash = 1; this.fx.number(f.x, f.top, f.z, fmtN(Math.round(d)), 0x9fe04a, 1.2); if (f.life <= 0) this.kill(f, { skill: 1 }); else if (f.boss) this.ui.boss(f); },
+  bloom(f, d, c = 0x9fe04a) { if (f.dead || f.hidden || !(d > 0)) return; f.life -= d; this.run.stats.dealt += d; f.hp = 1.6; f.rig.flash = 1; this.fx.number(f.x, f.top, f.z, fmtN(Math.round(d)), c, 1.2); if (f.life <= 0) this.kill(f, { skill: 1 }); else if (f.boss) this.ui.boss(f); },
   armedSwing() { const H = this.hero, s = this.stats; delete H.buffs.armed; this.boom(H.x, H.z, 3.6 * s.areaM, 2.6, { proc: 1, kb: 6, stag: .4 }, 0xc8d4dc); play('slam'); H.life = Math.min(s.maxLife, H.life + s.maxLife * .06); this.shake = Math.max(this.shake, .35); },
 
   // ---- The mage's twin -----------------------------------------------------------------------------------

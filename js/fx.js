@@ -3,7 +3,7 @@ import * as THREE from '../vendor/three.min.js';
 import { TAU, clamp } from './util.js';
 
 const N = 1400, D = 420, CELLS = 8;
-export const C = { dot: 0, spark: 1, smoke: 2, flame: 3, ring: 4, square: 5, arrow: 6, shard: 7, glint: 8, crow: 9, beam: 10, bone: 11, knife: 12, orb: 13, rune: 14, trap: 15, tomb: 16, keg: 17, spike: 18, hand: 19, skull: 20, moth: 21 };
+export const C = { dot: 0, spark: 1, smoke: 2, flame: 3, ring: 4, square: 5, arrow: 6, shard: 7, glint: 8, crow: 9, beam: 10, bone: 11, knife: 12, orb: 13, rune: 14, trap: 15, tomb: 16, keg: 17, spike: 18, hand: 19, skull: 20, moth: 21, bell: 22 };
 function atlas() {
   const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'), at = (i, f) => { g.save(); g.translate((i % 8) * 64 + 32, Math.floor(i / 8) * 64 + 32); g.beginPath(); g.rect(-31, -31, 62, 62); g.clip(); g.fillStyle = g.strokeStyle = '#fff'; f(); g.restore(); };
   const rad = (r, st) => { const q = g.createRadialGradient(0, 0, 0, 0, 0, r); st.forEach(([o, a]) => q.addColorStop(o, `rgba(255,255,255,${a})`)); g.fillStyle = q; g.fillRect(-32, -32, 64, 64); };
@@ -23,6 +23,7 @@ function atlas() {
   at(18, () => { g.fillStyle = '#fff'; for (const a of [0, 2.2, -2.2]) { g.save(); g.rotate(a); g.beginPath(); g.moveTo(-5, 4); g.lineTo(0, -29); g.lineTo(5, 4); g.fill(); g.restore(); } });
   at(19, () => { g.lineCap = 'round'; g.lineWidth = 8; g.beginPath(); g.moveTo(0, 31); g.lineTo(0, 6); g.stroke(); g.lineWidth = 11; g.beginPath(); g.moveTo(-5, 4); g.lineTo(5, 4); g.stroke(); g.lineWidth = 4.5; g.beginPath(); for (const [x, y, u, v] of [[-8, 0, -15, -15], [-3, -2, -6, -26], [3, -2, 5, -27], [8, 0, 15, -19], [9, 7, 20, 0]]) { g.moveTo(x, y); g.lineTo(u, v); } g.stroke(); });
   at(20, () => { g.fillStyle = '#eee'; g.beginPath(); g.ellipse(0, -5, 22, 21, 0, 0, 7); g.fill(); g.fillRect(-12, 8, 24, 17); g.fillStyle = '#181818'; for (const x of [-9, 9]) { g.beginPath(); g.ellipse(x, -3, 6.5, 7.5, 0, 0, 7); g.fill(); } g.beginPath(); g.moveTo(0, 5); g.lineTo(-3.5, 12); g.lineTo(3.5, 12); g.fill(); for (const x of [-6, 0, 6]) g.fillRect(x - .9, 16, 1.8, 9); });
+  at(22, () => { g.beginPath(); g.moveTo(-26, 20); g.quadraticCurveTo(-17, 12, -16, -4); g.quadraticCurveTo(-15, -22, 0, -23); g.quadraticCurveTo(15, -22, 16, -4); g.quadraticCurveTo(17, 12, 26, 20); g.closePath(); g.fill(); g.beginPath(); g.arc(0, -25, 4, 0, 7); g.arc(0, 23, 6, 0, 7); g.fill(); g.globalCompositeOperation = 'destination-out'; g.lineWidth = 2; g.beginPath(); g.moveTo(-19, 12); g.lineTo(19, 12); g.moveTo(-16, -8); g.lineTo(16, -8); g.stroke(); });
   at(21, () => { for (const s of [1, -1]) { g.beginPath(); g.moveTo(s * 2, -4); g.quadraticCurveTo(s * 14, -28, s * 30, -20); g.quadraticCurveTo(s * 28, -2, s * 3, 3); g.fill(); g.beginPath(); g.moveTo(s * 2, 4); g.quadraticCurveTo(s * 22, 4, s * 18, 20); g.quadraticCurveTo(s * 8, 24, s * 2, 8); g.fill(); } g.beginPath(); g.ellipse(0, 2, 3, 14, 0, 0, 7); g.fill(); });
   g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '800 58px "Alegreya Sans", sans-serif';
   '0123456789+!-kmb.'.split('').forEach((ch, i) => at(24 + i, () => { g.lineWidth = 9; g.strokeStyle = 'rgba(0,0,0,.9)'; g.lineJoin = 'round'; g.strokeText(ch, 0, 4); g.fillText(ch, 0, 4); }));

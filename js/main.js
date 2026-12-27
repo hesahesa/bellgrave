@@ -24,7 +24,7 @@ moon.castShadow = true; moon.shadow.mapSize.set(1024, 1024); Object.assign(moon.
 function start(hot) {
   hotLoad(hot && hot.s); const meta = loadMeta(); let airT = THEMES[3], input, menuSet = null, view = 'title', tq = { x: 0, y: 1, z: 0, d: 20, pitch: .95, yaw: Math.PI / 4, off: 0 }, cur = null, q = 2, acc = 0, frames = 0, warm = 0;
   const app = {
-    onMenu(name) { if (name && input) input.reset(); view = name; document.body.classList.toggle('inmenu', !!name); if (['title', 'class', 'tree', 'goods', 'skills', 'relics', 'settings', 'move'].includes(name)) stage(); },
+    onMenu(name) { if (name && input) input.reset(); view = name; document.body.classList.toggle('inmenu', !!name); if (['title', 'class', 'tree', 'goods', 'skills', 'relics', 'settings', 'move', 'cont'].includes(name)) stage(); },
     preview(k) { stage(); if (menuSet.k !== k) { menuSet.k = k; scene.remove(menuSet.rig.group); menuSet.rig.dispose(); menuSet.rig = makeHero(k, {}); scene.add(menuSet.rig.group); menuSet.act = .9; } }, setQuality, settled() { const i = game.theme && !menuSet ? THEMES.findIndex(t => t.key === game.theme.key) : 3; return Promise.race([ready(['floor' + i, 'wall' + i, 'grain']), new Promise(r => setTimeout(r, 2600))]); }, get input() { return input; },
   };
   const ui = new UI(meta, app), game = new Game(scene, meta, ui); ui.bind(game);

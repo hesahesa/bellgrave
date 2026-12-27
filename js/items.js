@@ -74,11 +74,11 @@ export function computeStats(P, swap) {
   const eq = { ...P.equip }; if (swap) eq[swap.slot] = swap;
   const gems = {}; const relics = {}, sets = {}; let w = null, wd = 0;
   for (const k of SLOTS) {
-    const it = eq[k]; if (!it || (tf.one && (k === 'amulet' || k === 'ring'))) continue; const m = plusMul(it);
+    const it = eq[k]; if (!it ) continue; const m = plusMul(it);
     if (k === 'weapon') { w = it; wd = it.dmg * m; }
     for (const g of gemsOf(it)) if (sockets(it)) gems[g.k] = Math.max(gems[g.k] || 0, g.r);
     if (it.arm) s.armor += it.arm * m;
-    for (const a of it.aff) s[a.k] += scaled(a, m * gm) * (tf.one && k === 'weapon' ? 2 : 1);
+    for (const a of it.aff) s[a.k] += scaled(a, m * gm);
     if (it.relic) { relics[it.relic] = 1; worn++; } if (it.set) sets[it.set] = (sets[it.set] || 0) + 1;
     if (it.curse !== undefined && !(spared-- > 0)) { const q = CURSES[it.curse]; if (q.pct) s[q.k + 'p'] += q.v * 100; else s[q.k] += q.v; }
   }
@@ -90,14 +90,14 @@ export function computeStats(P, swap) {
   s.armor = Math.max(0, s.armor * Math.max(0, 1 + s.armorp / 100));
   const fl = Math.min(P.floor || 0, LAST) + 1; s.red = clamp(s.armor / (s.armor + (70 + 34 * fl) * DEEP.arm ** below(P.floor || 0)), 0, .72);
   s.weapon = w ? w.base : START_W[P.cls]; s.wt = WEAPONS[s.weapon]; s.wd = wd || 8;
-  s.crit = tf.calm ? 0 : clamp(s.crit, 0, 85); s.cdr = clamp(s.cdr, -30, 55); s.ms = clamp(s.ms, -30, 40); s.leech = Math.min(s.leech, 12);
+  s.crit = clamp(s.crit, 0, 85); s.cdr = clamp(s.cdr, -30, 55); s.ms = clamp(s.ms, -45, 40); s.leech = Math.min(s.leech, 12);
   s.speed = c.ms * (1 + s.ms / 100); s.time = s.wt.time / (1 + s.as / 100); s.mul = 1 + s.dmg / 100; s.areaM = 1 + s.area / 100;
   s.relics = relics; s.gems = gems; s.gemN = Object.keys(gems).length; let gk = 0; for (const k in gems) gk += GEMS[k].est * [1, 1.35, 1.8][gems[k] - 1];
   // Two headline numbers for comparing gear: damage per second and how much punishment you can take.
-  const dot = tf.offer ? 3 : 1, critM = (tf.breath ? .75 : 1) * (1 - s.crit / 100) + s.crit / 100 * (1 + s.critd / 100 + (tf.breath ? 1 : 0) + s.bleed / 100 * .6 * dot), proc = (tf.offer ? .7 : 1) + s.burn / 100 * .8 * dot + s.shock / 100 * .5 + s.chill / 100 * .35 + s.tox / 100 * .9 * (tf.venom ? 2 : 1) * (tf.slowv ? 1.25 : 1);
+  const critM = (1 - s.crit / 100) + s.crit / 100 * (1 + s.critd / 100 + s.bleed / 100 * .6), proc = 1 + s.burn / 100 * .8 * (tf.ashes ? 2 : 1) + s.shock / 100 * .5 + s.chill / 100 * .35 + s.tox / 100 * .9 * (tf.slowv ? 1.25 : 1);
   const basic = s.wd * s.wt.mult / s.time * critM * proc * (1 + gk), sk = s.wd * 1.5 * (1 + s.skill / 100) * (1 + s.cdr / 160 + s.res / 220) * (1 + (s.s1 + s.s2 + s.s3) * .07) * critM * (1 + s.area / 250);
-  s.dps = (basic * (1 + s.area / 400) + sk) * s.mul;
-  if (P.cls === 'necro') { const v = varsOf('necro')[0], q = KIN[KIN_OF[v]]; s.kin = s.wd * (v === 2 ? q.mult * 1.5 : q.mult * 4) / q.time * (1 + s.min / 100) * (1 + s.skill / 100) * (1 + s.s1 * .25) * (1 + s.as / 200) * (1 + s.crit / 100 * (.5 + s.critd / 100)) * (tf.crown ? 1.5 : 1) * s.mul * .7 * (1 + gk / 4); s.dps = s.dps * (tf.crown ? .7 : 1) + s.kin; }
+  s.dps = ((tf.empty ? 0 : tf.headlong || tf.trapline ? .6 : 1) * basic * (1 + s.area / 400) + sk) * s.mul;
+  if (P.cls === 'necro') { const v = varsOf('necro')[0], q = KIN[KIN_OF[v]]; s.kin = s.wd * (v === 2 ? q.mult * 1.5 : q.mult * 4) / q.time * (1 + s.min / 100) * (1 + s.skill / 100) * (1 + s.s1 * .25) * (1 + s.as / 200) * (1 + s.crit / 100 * (.5 + s.critd / 100)) * (tf.bones ? 0 : 1) * s.mul * .7 * (1 + gk / 4); s.dps += s.kin; }
   s.tough = s.maxLife / (1 - s.red) * (1 + s.leech * .03 + s.lok * .006 + s.lokp * .05 + s.regen * .012 + s.ms * .003 + s.thorns * .001 + (s.weapon === 'scythe' ? .25 : 0)) * (1 + s.mlife * .0015);
   return s;
 }

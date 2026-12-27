@@ -428,7 +428,7 @@ export const XP_NEED = l => Math.round(34 * Math.pow(1.36, l - 1));
 // Difficulty per floor. Tuned with the autoplay test in /test.
 export const HP_MUL = [1.5, 2.93, 5.8, 10.1, 16.7, 25.5, 34.4];
 export const DMG_MUL = [1.8, 2.85, 4.55, 6.5, 9.2, 12.2, 13.8];
-export const TOLL = t => ({ hp: 1 + (t - 1) * .34 + (t - 1) ** 2 * .045, dmg: 1 + (t - 1) * .16 + (t - 1) ** 2 * .024, luck: (t - 1) * 18, bronze: 1 + (t - 1) * .35 });
+export const TOLL = t => ({ hp: 1 + (t - 1) * .34 + (t - 1) ** 2 * .055, dmg: 1 + (t - 1) * .16 + (t - 1) ** 2 * .034, luck: (t - 1) * 18, bronze: 1 + (t - 1) * .35 });
 
 // ---- Below the bell: floors without end -------------------------------------------------
 export const LAST = FLOORS.length - 1;                                 // index of the floor where the bell hangs
